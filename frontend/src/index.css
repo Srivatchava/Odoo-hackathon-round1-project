@@ -19,3 +19,4 @@
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
 }
+@variant dark (.dark &);
