@@ -1,8 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
-import Sidebar from "./components/Sidebar";
+import Sidebar from "./components/layout/Sidebar";
 
 import Dashboard from "./pages/Dashboard";
+import Drivers from "./pages/Drivers";
 import Analytics from "./pages/Analytics";
 import Expenses from "./pages/Expenses";
 import Fleet from "./pages/Fleet";
@@ -20,6 +21,7 @@ function DashboardLayout() {
         <Routes>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/fleet" element={<Fleet />} />
+          <Route path="/drivers" element={<Drivers />} />
           <Route path="/trips" element={<Trips />} />
           <Route path="/maintenance" element={<Maintenance />} />
           <Route path="/expenses" element={<Expenses />} />
