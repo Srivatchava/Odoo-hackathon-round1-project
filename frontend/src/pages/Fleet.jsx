@@ -481,7 +481,7 @@ export default function Fleet() {
       {/* Stat cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
         {stats.map(({ label, value, sub, icon: Icon, color }) => (
-          <div key={label} className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div key={label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between mb-4">
               <div className={`h-11 w-11 rounded-xl ${color} flex items-center justify-center`}>
                 <Icon className="h-5 w-5 text-white" />

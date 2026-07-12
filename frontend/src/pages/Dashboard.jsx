@@ -22,6 +22,7 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import FleetOverviewMap from "../components/FleetOverviewMap";
 
 const metrics = [
   {
@@ -222,7 +223,8 @@ function Dashboard() {
           </div>
 
           <div className="relative h-[290px] overflow-hidden rounded-xl bg-primary/5">
-            <div className="absolute inset-0 opacity-30">
+          <FleetOverviewMap/>
+            {/* <div className="absolute inset-0 opacity-30">
               <div className="absolute left-[20%] top-[35%] h-px w-[55%] rotate-12 bg-primary" />
               <div className="absolute left-[30%] top-[55%] h-px w-[45%] -rotate-12 bg-primary" />
             </div>
@@ -271,7 +273,7 @@ function Dashboard() {
                   </span>
                 </div>
               ))}
-            </div>
+            </div> */}
           </div>
         </div>
 
