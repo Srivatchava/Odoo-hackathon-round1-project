@@ -20,3 +20,7 @@
   --color-danger: #ef4444;
 }
 @variant dark (.dark &);
+
+@utility input {
+  @apply h-10 w-full rounded-xl border border-border/70 bg-surface px-3 text-[11px] text-text-primary outline-none transition focus:border-primary;
+}

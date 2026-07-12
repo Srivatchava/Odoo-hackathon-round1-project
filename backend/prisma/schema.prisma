@@ -1,0 +1,221 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         UserRole
+  phone        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  expenses     Expense[]
+}
+
+model Vehicle {
+  id                 String           @id @default(uuid())
+  registrationNumber String           @unique
+  manufacturer       String
+  model              String
+  year               Int
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  capacityTons       Decimal          @db.Decimal(10, 2)
+  currentLatitude    Decimal?         @db.Decimal(10, 7)
+  currentLongitude   Decimal?         @db.Decimal(10, 7)
+  fuelType           FuelType
+  odometerKm         Decimal          @default(0) @db.Decimal(12, 2)
+  status             VehicleStatus
+  vehicleType        VehicleType
+  expenses           Expense[]
+  fuelLogs           FuelLog[]
+  maintenanceLogs    MaintenanceLog[]
+  trips              Trip[]
+}
+
+model Driver {
+  id              String       @id @default(uuid())
+  name            String
+  phone           String       @unique
+  email           String?
+  licenseNumber   String       @unique
+  licenseType     String
+  licenseExpiry   DateTime
+  status          DriverStatus
+  experienceYears Int
+  safetyScore     Int
+  rating          Decimal      @default(0) @db.Decimal(3, 2)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  trips           Trip[]
+}
+
+model Trip {
+  id                   String     @id @default(uuid())
+  vehicleId            String
+  driverId             String
+  origin               String
+  destination          String
+  originLatitude       Decimal?   @db.Decimal(10, 7)
+  originLongitude      Decimal?   @db.Decimal(10, 7)
+  destinationLatitude  Decimal?   @db.Decimal(10, 7)
+  destinationLongitude Decimal?   @db.Decimal(10, 7)
+  cargoType            String
+  cargoWeightTons      Decimal    @db.Decimal(10, 2)
+  distanceKm           Decimal    @db.Decimal(12, 2)
+  scheduledStartTime   DateTime
+  actualStartTime      DateTime?
+  estimatedArrivalTime DateTime
+  actualArrivalTime    DateTime?
+  status               TripStatus
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+  expenses             Expense[]
+  fuelLogs             FuelLog[]
+  driver               Driver     @relation(fields: [driverId], references: [id])
+  vehicle              Vehicle    @relation(fields: [vehicleId], references: [id])
+
+  @@index([vehicleId])
+  @@index([driverId])
+  @@index([status])
+  @@index([scheduledStartTime])
+}
+
+model MaintenanceLog {
+  id                String            @id @default(uuid())
+  vehicleId         String
+  maintenanceType   MaintenanceType
+  description       String
+  scheduledDate     DateTime
+  completedDate     DateTime?
+  odometerAtService Decimal?          @db.Decimal(12, 2)
+  cost              Decimal           @default(0) @db.Decimal(12, 2)
+  serviceProvider   String?
+  status            MaintenanceStatus
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  vehicle           Vehicle           @relation(fields: [vehicleId], references: [id])
+
+  @@index([vehicleId])
+  @@index([status])
+  @@index([scheduledDate])
+}
+
+model FuelLog {
+  id             String   @id @default(uuid())
+  vehicleId      String
+  tripId         String?
+  quantityLitres Decimal  @db.Decimal(10, 2)
+  pricePerLitre  Decimal  @db.Decimal(10, 2)
+  totalCost      Decimal  @db.Decimal(12, 2)
+  odometerKm     Decimal  @db.Decimal(12, 2)
+  fuelStation    String?
+  fuelledAt      DateTime
+  createdAt      DateTime @default(now())
+  trip           Trip?    @relation(fields: [tripId], references: [id])
+  vehicle        Vehicle  @relation(fields: [vehicleId], references: [id])
+
+  @@index([vehicleId])
+  @@index([tripId])
+  @@index([fuelledAt])
+}
+
+model Expense {
+  id          String          @id @default(uuid())
+  tripId      String?
+  vehicleId   String?
+  createdById String
+  category    ExpenseCategory
+  amount      Decimal         @db.Decimal(12, 2)
+  description String?
+  expenseDate DateTime
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  createdBy   User            @relation(fields: [createdById], references: [id])
+  trip        Trip?           @relation(fields: [tripId], references: [id])
+  vehicle     Vehicle?        @relation(fields: [vehicleId], references: [id])
+
+  @@index([tripId])
+  @@index([vehicleId])
+  @@index([category])
+  @@index([expenseDate])
+}
+
+enum UserRole {
+  ADMIN
+  FLEET_MANAGER
+  DISPATCHER
+  FINANCE_MANAGER
+}
+
+enum VehicleType {
+  TRUCK
+  LORRY
+  TRAILER
+  TANKER
+  CONTAINER_TRUCK
+  MINI_TRUCK
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  ON_TRIP
+  MAINTENANCE
+  IDLE
+  OFFLINE
+}
+
+enum FuelType {
+  DIESEL
+  PETROL
+  CNG
+  ELECTRIC
+}
+
+enum DriverStatus {
+  AVAILABLE
+  ON_TRIP
+  ON_LEAVE
+  INACTIVE
+}
+
+enum TripStatus {
+  SCHEDULED
+  IN_TRANSIT
+  DELAYED
+  COMPLETED
+  CANCELLED
+}
+
+enum MaintenanceType {
+  OIL_CHANGE
+  BRAKE_INSPECTION
+  TYRE_ROTATION
+  ENGINE_SERVICE
+  GENERAL_SERVICE
+  OTHER
+}
+
+enum MaintenanceStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  OVERDUE
+}
+
+enum ExpenseCategory {
+  FUEL
+  TOLL
+  MAINTENANCE
+  DRIVER_ALLOWANCE
+  PARKING
+  FINE
+  INSURANCE
+  OTHER
+}
